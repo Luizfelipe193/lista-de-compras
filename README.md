@@ -10,6 +10,10 @@ Entregue a folha impressa à pessoa responsável pela conferência. Ela pode pre
 
 Os cadastros salvos na versão anterior continuam disponíveis no mesmo navegador ao abrir o app pelo mesmo endereço. Um navegador sem catálogo salvo começa com a lista vazia.
 
+## Transferir o catálogo
+
+Abra a versão em que os produtos já aparecem, clique em **Copiar catálogo** e depois em **Copiar texto**. Na outra versão, clique em **Colar catálogo**, cole o texto completo e escolha **Importar produtos**. A importação mantém os cadastros existentes e ignora repetições de nome, categoria e unidade.
+
 ## GitHub Pages
 
 Em **Settings → Pages**, use **Deploy from a branch**, selecione **main** e **/(root)**. O `index.html` da raiz abre o catálogo em `dist/index.html`.

@@ -24,7 +24,11 @@
             <span class="sr-only">Buscar no catálogo</span>
             <input id="search" type="search" placeholder="Buscar produto ou categoria">
           </label>
-          <button id="add" type="button">Novo produto</button>
+          <div class="toolbar-actions">
+            <button id="add" type="button">Novo produto</button>
+            <button id="export-catalog" type="button" disabled>Copiar catálogo</button>
+            <button id="import-catalog" type="button">Colar catálogo</button>
+          </div>
         </div>
         <p id="count" class="count" role="status"></p>
         <div class="table-wrap">
@@ -68,6 +72,20 @@
       <div class="form-actions">
         <button id="cancel" type="button">Cancelar</button>
         <button class="primary" type="submit">Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="transfer-dialog" class="screen-only" aria-labelledby="transfer-title">
+    <form id="transfer-form">
+      <h2 id="transfer-title">Transferir catálogo</h2>
+      <p id="transfer-help"></p>
+      <label for="transfer-text">Texto do catálogo</label>
+      <textarea id="transfer-text" rows="7" spellcheck="false" aria-describedby="transfer-help"></textarea>
+      <p id="transfer-notice" role="status"></p>
+      <div class="form-actions">
+        <button id="close-transfer" type="button">Fechar</button>
+        <button id="confirm-transfer" class="primary" type="submit">Copiar texto</button>
       </div>
     </form>
   </dialog>

@@ -5,6 +5,9 @@ const form = get("product-form");
 const nameField = get("name");
 const categoryField = get("category");
 const unitField = get("unit");
+const transferDialog = get("transfer-dialog");
+const transferText = get("transfer-text");
+const transferNotice = get("transfer-notice");
 const collator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
 let editing = null;
 let products = loadCatalog();
@@ -43,6 +46,10 @@ function sortedCatalog() {
 
 function normalize(value) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
+function createProductId() {
+  return crypto.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 }
 
 function addCells(row, values) {
@@ -104,7 +111,95 @@ function render() {
   renderCatalog(items);
   renderSheet(items);
   get("print").disabled = items.length === 0;
+  get("export-catalog").disabled = items.length === 0;
 }
+
+function openTransfer(copying) {
+  get("transfer-title").textContent = copying ? "Copiar catálogo" : "Colar catálogo";
+  get("transfer-help").textContent = copying
+    ? "Copie este texto inteiro e cole na outra versão do app."
+    : "Cole o texto copiado da outra versão do app para adicionar os produtos ao catálogo.";
+  get("confirm-transfer").textContent = copying ? "Copiar texto" : "Importar produtos";
+  transferNotice.textContent = "";
+  transferText.readOnly = copying;
+  const items = copying ? sortedCatalog().map(({ name, category, unit }) => ({ name, category, unit })) : [];
+  transferText.value = copying ? JSON.stringify({ catalogo: 1, produtos: items }, null, 2) : "";
+  transferDialog.showModal();
+  transferText.focus();
+  if (copying) transferText.select();
+}
+
+function parseCatalog(text) {
+  const backup = JSON.parse(text);
+  if (backup?.catalogo !== 1 || !Array.isArray(backup.produtos) || backup.produtos.length === 0) {
+    throw new Error("Catálogo inválido");
+  }
+  const units = ["un", "kg", "L", "cx", "pct"];
+  return backup.produtos.map((item) => {
+    const name = typeof item?.name === "string" ? item.name.trim() : "";
+    const category = typeof item?.category === "string" ? item.category.trim() : "";
+    if (!name || name.length > 60 || !category || category.length > 40 || !units.includes(item.unit)) {
+      throw new Error("Produto inválido");
+    }
+    return { name, category, unit: item.unit };
+  });
+}
+
+function productKey({ name, category, unit }) {
+  return JSON.stringify([name, category, unit].map((field) => normalize(field.trim())));
+}
+
+function importCatalog() {
+  let incoming;
+  try {
+    incoming = parseCatalog(transferText.value);
+  } catch {
+    transferNotice.textContent = "Cole o texto completo gerado pelo botão Copiar catálogo.";
+    return;
+  }
+
+  const known = new Set(products.map(productKey));
+  const added = [];
+  for (const item of incoming) {
+    const key = productKey(item);
+    if (known.has(key)) continue;
+    known.add(key);
+    added.push({ ...item, id: createProductId() });
+  }
+
+  if (!added.length) {
+    transferNotice.textContent = "Estes produtos já estão no catálogo.";
+    return;
+  }
+  if (!saveCatalog([...products, ...added])) {
+    transferNotice.textContent = "O navegador não conseguiu salvar a importação. O texto continua disponível para copiar.";
+    return;
+  }
+  transferDialog.close();
+  const skipped = incoming.length - added.length;
+  const message = added.length === 1 ? "1 produto importado." : added.length + " produtos importados.";
+  notice(message + (skipped ? " Itens repetidos foram ignorados." : ""));
+}
+
+get("export-catalog").addEventListener("click", () => openTransfer(true));
+get("import-catalog").addEventListener("click", () => openTransfer(false));
+get("close-transfer").addEventListener("click", () => transferDialog.close());
+get("transfer-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!transferText.readOnly) {
+    importCatalog();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(transferText.value);
+    transferDialog.close();
+    notice("Catálogo copiado.");
+  } catch {
+    transferText.focus();
+    transferText.select();
+    transferNotice.textContent = "Texto selecionado. Use Ctrl+C ou a opção Copiar do navegador.";
+  }
+});
 
 function openEditor(product = null) {
   editing = product;
@@ -137,7 +232,7 @@ form.addEventListener("submit", (event) => {
 
   const product = {
     ...editing,
-    id: editing?.id ?? (crypto.randomUUID?.() ?? String(Date.now())),
+    id: editing?.id ?? createProductId(),
     name,
     category,
     unit: unitField.value
