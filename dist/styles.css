@@ -48,18 +48,19 @@ form input, form select, form textarea { display: block; width: 100%; margin-top
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .print-sheet { display: none; }
 
-@page { size: A4 portrait; margin: 13mm; }
+@page { size: A4 portrait; margin: 10mm; }
 @media print {
-  body { background: white; color: black; font-size: 10pt; }
+  body { background: white; color: black; font-size: 9pt; line-height: 1.2; }
   .screen-only { display: none !important; }
   .print-sheet { display: block; }
-  .print-sheet h1 { font-size: 19pt; }
+  .print-sheet h1 { font-size: 16pt; }
+  .print-sheet p { margin: 1.5mm 0; }
   .details { display: flex; flex-wrap: wrap; gap: 3mm 9mm; }
   .sheet { table-layout: fixed; }
   .sheet thead { display: table-header-group; }
   .sheet tr { break-inside: avoid; }
-  .sheet th, .sheet td { border: .25mm solid #555; padding: 1.6mm 2mm; }
-  .sheet td { height: 8mm; }
+  .sheet th, .sheet td { border: .25mm solid #555; padding: .7mm 1.5mm; }
+  .sheet td { height: 5.8mm; }
   .sheet th:nth-child(n+3), .sheet td:nth-child(n+3) { text-align: center; }
   .sheet .category-start td { border-top: .55mm solid #333; }
   .name-col { width: 38%; }
@@ -67,5 +68,5 @@ form input, form select, form textarea { display: block; width: 100%; margin-top
   .unit-col { width: 10%; }
   .qty-col { width: 14%; }
   .status-col { width: 9%; }
-  .paper-checkbox { display: inline-block; width: 4mm; height: 4mm; border: .27mm solid black; vertical-align: middle; }
+  .paper-checkbox { display: inline-block; width: 3.5mm; height: 3.5mm; border: .27mm solid black; vertical-align: middle; }
 }
