@@ -9,3 +9,7 @@ Clique em **Imprimir catálogo** para abrir a prévia de impressão em A4. A fol
 Entregue a folha impressa à pessoa responsável pela conferência. Ela pode preencher os campos à mão.
 
 Os cadastros salvos na versão anterior continuam disponíveis no mesmo navegador ao abrir o app pelo mesmo endereço. Um navegador sem catálogo salvo começa com a lista vazia.
+
+## GitHub Pages
+
+Em **Settings → Pages**, use **Deploy from a branch**, selecione **main** e **/(root)**. O `index.html` da raiz abre o catálogo em `dist/index.html`.
